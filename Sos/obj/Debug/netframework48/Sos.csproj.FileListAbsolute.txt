@@ -1,0 +1,3 @@
+/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.csproj.AssemblyReference.cache
+/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.GeneratedMSBuildEditorConfig.editorconfig
+/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.csproj.CoreCompileInputs.cache
