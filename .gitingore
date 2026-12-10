@@ -1,0 +1,5 @@
+*.cache
+*.dll
+*.pdb
+*Pos.sourcelink.json
+*.editorconfig
