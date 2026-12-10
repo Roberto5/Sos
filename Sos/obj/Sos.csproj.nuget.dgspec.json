@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/var/home/Roberto/workspace/Sos/Sos/Sos.csproj": {}
+    "/home/Roberto/workspace/Sos/Sos/Sos.csproj": {}
   },
   "projects": {
-    "/var/home/Roberto/workspace/Sos/Sos/Sos.csproj": {
+    "/home/Roberto/workspace/Sos/Sos/Sos.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/var/home/Roberto/workspace/Sos/Sos/Sos.csproj",
+        "projectUniqueName": "/home/Roberto/workspace/Sos/Sos/Sos.csproj",
         "projectName": "Sos",
-        "projectPath": "/var/home/Roberto/workspace/Sos/Sos/Sos.csproj",
+        "projectPath": "/home/Roberto/workspace/Sos/Sos/Sos.csproj",
         "packagesPath": "/home/Roberto/.nuget/packages/",
-        "outputPath": "/var/home/Roberto/workspace/Sos/Sos/obj/",
+        "outputPath": "/home/Roberto/workspace/Sos/Sos/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/Roberto/.nuget/NuGet/NuGet.Config"
@@ -59,7 +59,7 @@
               "version": "[2.3.3, )"
             },
             "Mal.Mdk2.References": {
-              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "include": "Build",
               "suppressParent": "All",
               "target": "Package",
               "version": "[2.2.9, )"
