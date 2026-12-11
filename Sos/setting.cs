@@ -206,6 +206,7 @@ namespace IngameScript
 
                         this.loadingList.Add(new LoadRule(c, (int)amount, i));
                     }
+                    else L.Error("invalid item data: "+data+".");
                 }
 
 
