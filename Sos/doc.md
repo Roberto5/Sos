@@ -42,7 +42,7 @@ fillThreshold=100
 
 ```
 - **load**: lista degli oggetti da caricare nella nave. ogni oggetto è separato da una virgola. il nome dell'oggetto è seguito da due punti e il numero.
-è possibile caricare anche un certo tipo di oggetti, per esempio `component` e caricare tutti gli oggetti di quel tipo.
+è possibile caricare anche un certo tipo di oggetti, per esempio `component:10` e caricare tutti gli oggetti di quel tipo.
 - **fillTrigger**: nome del blocco che viene attivato in caso di superamento del limite di carico
 n{nome blocco} ha un comportamento invertito
 - **fillThreshold**: percentuale di carico
@@ -58,7 +58,7 @@ min=10
 Priority=1
 ```
 
-- **type**: oggetti ammessi separati dalle virgole. i valori possono essere oltre a ammo,ore,component,tools,misc anche i nomi
+- **type**: oggetti ammessi separati dalle virgole. i valori possono essere oltre a ammo,ore,component,tools,misc (tutto il resto è considerato come misc) anche i nomi degli oggetti.
 - **min**: numero minimo di oggetti che devono essere presenti nel container. 
 - **Priority**: priorità del container.
 

@@ -50,7 +50,7 @@ namespace IngameScript
             public LoadRule(LoadCategory category, MyFixedPoint amount, item exactItem = null)
             {
                 this.Category = category;
-                if (amount < 0) throw new Exception("amount cant be negative "+amount+".");
+                if (amount < 0) throw new Exception("amount cant be negative " + amount + ".");
                 this.Amount = amount;
                 if ((category == LoadCategory.Exact) && (exactItem == null)) throw new ArgumentNullException("exactItem cant be null");
                 this.ExactItem = exactItem;
@@ -157,8 +157,6 @@ namespace IngameScript
             }
             private void setLoadingList(string data)
             {
-                //@todo gestire voci generiche!!!
-                /*È necessario gestire esplicitamente categorie come ammo, ore, component, tools, ingot e misc, come richiesto dalla documentazione.*/
                 string[] load = data.Split(',');
                 this.loadingList.Clear();
                 foreach (string it in load)
@@ -166,29 +164,47 @@ namespace IngameScript
                     string[] itemData = it.Trim().Split(':');
                     if (itemData.Length == 2)
                     {
-                        uint amount = 0;
-                        if (uint.TryParse(itemData[1], out amount))
+                        int amount = 0;
+                        if (!int.TryParse(itemData[1].Trim(), out amount))
                         {
-                            L.Error("Invalid amount for item: " + itemData[1] + ".");
+                            L.Error("Invalid amount for item: " + amount + ".");
                             continue;
                         }
-                        item i=null;
-                        LoadCategory c;
-                        switch (itemData[0].ToLower())
+                        else
                         {
-                            
-                            case "ammo":c=LoadCategory.Ammo; break;
-                            case "ore":c=LoadCategory.Ore; break;
-                            case "component": c=LoadCategory.Component; break;
-                            case "tools":c=LoadCategory.Tools; break;
-                            case "ingot":c=LoadCategory.Ingot; break;
-                            case "misc":c=LoadCategory.Misc; break;
-                            default:
-                             i=item.Make(itemData[0], (int)amount);
-                            c=LoadCategory.Exact;
-                             break;
+                            if (amount <= 0)
+                            {
+                                L.Error("Invalid amount for item: " + amount + ".");
+                                continue;
+                            }
                         }
-                        this.loadingList.Add(new LoadRule(c,(int)amount,i));
+                        item i = null;
+                        LoadCategory c;
+                        switch (itemData[0].Trim().ToLower())
+                        {
+
+                            case "ammo": c = LoadCategory.Ammo; break;
+                            case "ore": c = LoadCategory.Ore; break;
+                            case "component": c = LoadCategory.Component; break;
+                            case "tools": c = LoadCategory.Tools; break;
+                            case "ingot": c = LoadCategory.Ingot; break;
+                            case "misc": c = LoadCategory.Misc; break;
+                            default:
+                                c = LoadCategory.Exact;
+                                try
+                                {
+                                    i = item.Make(itemData[0].Trim(), amount);
+
+                                }
+                                catch (Exception e)
+                                {
+                                    L.Error("invalid item type: " + itemData[0].Trim() + ", error: " + e);
+                                    continue;
+                                }
+                                break;
+                        }
+
+                        this.loadingList.Add(new LoadRule(c, (int)amount, i));
                     }
                 }
 
