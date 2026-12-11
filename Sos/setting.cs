@@ -17,6 +17,7 @@ using VRage.Game.GUI.TextPanel;
 using VRage.Game.ModAPI.Ingame;
 using VRage.Game.ModAPI.Ingame.Utilities;
 using VRage.Game.ObjectBuilders.Definitions;
+using VRage.GameServices;
 using VRageMath;
 
 namespace IngameScript
@@ -30,11 +31,36 @@ namespace IngameScript
             Carrier,
             Tank
         }
+        public enum LoadCategory
+        {
+            Exact,
+            Ammo,
+            Ore,
+            Component,
+            Tools,
+            Ingot,
+            Misc
+        }
+
+        public class LoadRule
+        {
+            public LoadCategory Category;
+            public item ExactItem;       // valorizzato solo per Exact
+            public MyFixedPoint Amount;
+            public LoadRule(LoadCategory category, MyFixedPoint amount, item exactItem = null)
+            {
+                this.Category = category;
+                if (amount < 0) throw new Exception("amount cant be negative "+amount+".");
+                this.Amount = amount;
+                if ((category == LoadCategory.Exact) && (exactItem == null)) throw new ArgumentNullException("exactItem cant be null");
+                this.ExactItem = exactItem;
+            }
+        }
         public string[] itemTypes = new string[] { "ammo", "ore", "component", "tools", "ingot", "misc" };
         public class Setting
         {
             //cargo
-            public List<item> loadingList = new List<item>();
+            public List<LoadRule> loadingList = new List<LoadRule>();
             public List<IMyFunctionalBlock> fillTrigger = new List<IMyFunctionalBlock>();
             public List<IMyFunctionalBlock> NotFillTrigger = new List<IMyFunctionalBlock>();
             public ushort fillThreshold = 100;
@@ -129,16 +155,6 @@ namespace IngameScript
                 }
                 return true;
             }
-            /*
-            //docking
-            public List<string> supply = null;
-            public bool battery = true;
-            public bool thrust = true;
-            public List<IMyFunctionalBlock> dockingTrigger = new List<IMyFunctionalBlock>();
-            public List<IMyFunctionalBlock> undockingTrigger = new List<IMyFunctionalBlock>();
-            public bool empty = false;
-            public bool fillH2 = true;
-            public List<IMyShipConnector> connectors = new List<IMyShipConnector>();*/
             private void setLoadingList(string data)
             {
                 //@todo gestire voci generiche!!!
@@ -151,8 +167,28 @@ namespace IngameScript
                     if (itemData.Length == 2)
                     {
                         uint amount = 0;
-                        uint.TryParse(itemData[1], out amount);
-                        this.loadingList.Add(item.Make(itemData[0], (int)amount));
+                        if (uint.TryParse(itemData[1], out amount))
+                        {
+                            L.Error("Invalid amount for item: " + itemData[1] + ".");
+                            continue;
+                        }
+                        item i=null;
+                        LoadCategory c;
+                        switch (itemData[0].ToLower())
+                        {
+                            
+                            case "ammo":c=LoadCategory.Ammo; break;
+                            case "ore":c=LoadCategory.Ore; break;
+                            case "component": c=LoadCategory.Component; break;
+                            case "tools":c=LoadCategory.Tools; break;
+                            case "ingot":c=LoadCategory.Ingot; break;
+                            case "misc":c=LoadCategory.Misc; break;
+                            default:
+                             i=item.Make(itemData[0], (int)amount);
+                            c=LoadCategory.Exact;
+                             break;
+                        }
+                        this.loadingList.Add(new LoadRule(c,(int)amount,i));
                     }
                 }
 
