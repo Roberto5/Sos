@@ -54,7 +54,7 @@ namespace IngameScript
         {
             // parse commands
             argument = argument.Trim();
-            if (argument != "") parsecommand(argument);
+            if (!string.IsNullOrEmpty(argument)) parsecommand(argument);
             // 
             L.Print();
         }
