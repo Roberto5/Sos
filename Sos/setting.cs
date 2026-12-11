@@ -60,19 +60,19 @@ namespace IngameScript
                 if (ini != null)
                 {
                     //loading list
-                    this.setLoadingList(ini.Get("cargo", "loadingList").ToString().Trim());
+                    this.setLoadingList(ini.Get("cargo", "load").ToString().Trim());
 
                     //fill trigger
                     this.setFillTrigger(ini.Get("cargo", "fillTrigger").ToString().Trim());
                     //fill threshold
-                    int threshold = ini.Get("cargo", "threshold").ToUInt16(this.fillThreshold);
+                    int threshold = ini.Get("cargo", "fillThreshold").ToUInt16(this.fillThreshold);
                     this.fillThreshold = (ushort)Math.Max(0, Math.Min(100, threshold));
                     //************** docking setting
                     // **shipType**: tipo di nave. decide quale nave ha la priorità e su cosa
                     this.setShiptype(ini.Get("docking", "shipType").ToString().Trim());
 
                     //**supply**: nome della griglia da cui rifornirsi in caso la nave sia tank
-                    this.setSupply(ini.Get("docking", "").ToString().Trim());
+                    this.setSupply(ini.Get("docking", "supply").ToString().Trim());
                     //**battery**: se true, la nave carica la batteria quando si collega
                     this.battery = ini.Get("docking", "battery").ToBoolean(this.battery);
                     //**thrust**: se true, la nave spegne i propulsori quando si collega
@@ -82,11 +82,11 @@ namespace IngameScript
                     //**fillH2**: se true, la nave carica i serbatoli di idrogeno quando si collega
                     this.fillH2 = ini.Get("docking", "fillH2").ToBoolean(this.fillH2);
                     //**block**: blocco da attivare o disattivare con n{nome} quando si collega
-                    this.setDockingTrigger( ini.Get("docking", "block").ToString().Trim());
+                    this.setDockingTrigger(ini.Get("docking", "block").ToString().Trim());
                     //**connector**: connettore da controllare. per default 'all' che controlla tutti i connettori. 
                     // con valore n{nome} aggiunge tutti tranne nome. 
                     // con valori {nome} controlla solo quei valori.
-                    this.setConnector( ini.Get("docking", "connector").ToString("all").Trim());
+                    this.setConnector(ini.Get("docking", "connector").ToString("all").Trim());
                 }
             }
             public bool Set(string name, string value)
@@ -97,7 +97,7 @@ namespace IngameScript
                 {
                     case "load": setLoadingList(value.Trim()); break;
                     case "fillTrigger": setFillTrigger(value.Trim()); break;
-                    case "fillT":
+                    case "fillThreshold":
                         int v;
                         if (!int.TryParse(value.Trim(), out v)) L.Error("Fail to parse int '" + value + "'");
                         else
@@ -125,7 +125,7 @@ namespace IngameScript
                     case "connector": setConnector(value.Trim()); break;
 
 
-                    default: L.Error("Parameter not recognized: " + name + "."); break;
+                    default: L.Error("Parameter not recognized: " + name + "."); return false;
                 }
                 return true;
             }
@@ -141,76 +141,47 @@ namespace IngameScript
             public List<IMyShipConnector> connectors = new List<IMyShipConnector>();*/
             private void setLoadingList(string data)
             {
+                //@todo gestire voci generiche!!!
+                /*È necessario gestire esplicitamente categorie come ammo, ore, component, tools, ingot e misc, come richiesto dalla documentazione.*/
                 string[] load = data.Split(',');
-                List<item> result = new List<item>();
-                if (load.Length > 0)
+                this.loadingList.Clear();
+                foreach (string it in load)
                 {
-                    foreach (string it in load)
-                    {
-                        string[] itemData = it.Trim().Split(':');
-                        if (itemData.Length == 2)
-                        {
-                            this.loadingList.Add(item.Make(itemData[0], int.Parse(itemData[1])));
-                        }
-                    }
-                }
-                else
-                {
-                    string[] itemData = data.Split(':');
+                    string[] itemData = it.Trim().Split(':');
                     if (itemData.Length == 2)
                     {
-                        this.loadingList.Add(item.Make(itemData[0], int.Parse(itemData[1])));
+                        uint amount = 0;
+                        uint.TryParse(itemData[1], out amount);
+                        this.loadingList.Add(item.Make(itemData[0], (int)amount));
                     }
                 }
+
+
             }
             private void setFillTrigger(string data)
             {
                 string[] fill = data.Split(',');
                 this.fillTrigger.Clear();
                 this.NotFillTrigger.Clear();
-                if (fill.Length > 0)
+
+                foreach (string it in fill)
                 {
-                    foreach (string it in fill)
+                    if (!string.IsNullOrWhiteSpace(it))
                     {
-                        if (string.IsNullOrWhiteSpace(it))
+                        string name = "";
+                        bool negate = parseBraces(it.Trim(), out name);
+                        if (!string.IsNullOrWhiteSpace(name))
                         {
-                            string name = "";
-                            bool negate = parseBraces(it.Trim(), out name);
-                            if (string.IsNullOrWhiteSpace(name))
+                            List<IMyFunctionalBlock> temp = getBlockOrGroups(name).OfType<IMyFunctionalBlock>().ToList();
+                            if (temp != null)
                             {
-                                List<IMyFunctionalBlock> temp = getBlockOrGroups(name).OfType<IMyFunctionalBlock>().ToList();
-                                if (temp != null)
-                                {
-                                    if (negate) this.NotFillTrigger.AddRange(temp);
-                                    else this.fillTrigger.AddRange(temp);
-                                }
+                                if (negate) this.NotFillTrigger.AddRange(temp);
+                                else this.fillTrigger.AddRange(temp);
                             }
                         }
                     }
                 }
-                else
-                {
-                    string name = "";
-                    bool n = parseBraces(data, out name);
-                    if (string.IsNullOrWhiteSpace(name))
-                    {
-                        List<IMyFunctionalBlock> temp = getBlockOrGroups(name).OfType<IMyFunctionalBlock>().ToList();
-                        if (temp != null)
-                        {
-                            if (n)
-                            {
 
-                                this.NotFillTrigger.AddRange(temp);
-                            }
-                            else
-                            {
-
-                                this.fillTrigger.AddRange(temp);
-                            }
-                        }
-
-                    }
-                }
             }
             private void setShiptype(string data)
             {
@@ -239,118 +210,93 @@ namespace IngameScript
             }
             private void setSupply(string data)
             {
-                if (string.IsNullOrWhiteSpace(data))
+                this.supply?.Clear();
+                if (!string.IsNullOrWhiteSpace(data))
                 {
                     string[] supplyArray = data.Split(',');
-                    if (supplyArray.Length > 0)
-                    {//lista di griglie
-                        List<string> supplyList = new List<string>();
-                        foreach (string item in supplyArray)
-                        {
-                            string name = "";
-                            parseBraces(item, out name);
-                            if (!string.IsNullOrWhiteSpace(name))
-                            {
-                                supplyList.Add(name);
-                            }
-                        }
-                        if (supplyList.Count > 0) this.supply = supplyList;
-                    }
-                    else
+                    //lista di griglie
+                    List<string> supplyList = new List<string>();
+                    foreach (string item in supplyArray)
                     {
-                        //una solo griglia
                         string name = "";
-                        bool n = parseBraces(data, out name);
+                        parseBraces(item, out name);
                         if (!string.IsNullOrWhiteSpace(name))
                         {
-                            this.supply = new List<string>() { name };
+                            supplyList.Add(name);
                         }
                     }
+                    if (supplyList.Count > 0) this.supply = supplyList;
+
+
                 }
             }
             private void setDockingTrigger(string data)
             {
+                this.dockingTrigger.Clear();
+                this.undockingTrigger.Clear();
                 if (!string.IsNullOrWhiteSpace(data))
                 {
                     string[] blockarr = data.Split(',');
-                    if (blockarr.Length > 0)
+                    foreach (string b in blockarr)
                     {
-                        foreach (string b in blockarr)
-                        {
-                            string name;
-                            bool n = parseBraces(b, out name);
-                            if (!string.IsNullOrWhiteSpace(name))
-                            {
-                                if (n)
-                                {
-                                    this.undockingTrigger.AddRange(getBlockOrGroups(name)?.OfType<IMyFunctionalBlock>().ToList() ?? new List<IMyFunctionalBlock>());
-                                }
-                                else
-                                {
-                                    this.dockingTrigger.AddRange(getBlockOrGroups(name)?.OfType<IMyFunctionalBlock>().ToList() ?? new List<IMyFunctionalBlock>());
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        string temp = "";
-                        bool n = parseBraces(data, out temp);
-                        if (!string.IsNullOrWhiteSpace(temp))
+                        string name;
+                        bool n = parseBraces(b, out name);
+                        if (!string.IsNullOrWhiteSpace(name))
                         {
                             if (n)
                             {
-                                this.undockingTrigger.AddRange(getBlockOrGroups(temp)?.OfType<IMyFunctionalBlock>().ToList() ?? new List<IMyFunctionalBlock>());
+                                this.undockingTrigger.AddRange(getBlockOrGroups(name)?.OfType<IMyFunctionalBlock>().ToList() ?? new List<IMyFunctionalBlock>());
                             }
                             else
                             {
-                                this.undockingTrigger.AddRange(getBlockOrGroups(temp)?.OfType<IMyFunctionalBlock>().ToList() ?? new List<IMyFunctionalBlock>());
+                                this.dockingTrigger.AddRange(getBlockOrGroups(name)?.OfType<IMyFunctionalBlock>().ToList() ?? new List<IMyFunctionalBlock>());
                             }
                         }
                     }
+
+
                 }
             }
             private void setConnector(string data)
             {
                 bool all = false;
-                    if (data == "all") all = true;
-                    else
-                    {// lista di blocchi da controllare
-                        string[] names = data.Split(',');
-                        if (names.Length > 0)// è un vettore
-                        {
-                            List<IMyShipConnector> temp = new List<IMyShipConnector>();
-                            bool? negative = null;
-                            for (int i = 0; i < names.Length && all; i++)
-                            {
-                                string name;
-                                bool n = parseBraces(names[i], out name);
-                                //negatine non è inizializzato
-                                if (negative == null) negative = n;
-                                if (negative != n)
-                                {//se trova un negativo e un positivo all diventa true
-                                    all = true;
-                                    break;
-                                }
-                                if (string.IsNullOrWhiteSpace(name)) temp.AddRange(getBlockOrGroups(name)?.OfType<IMyShipConnector>().ToList() ?? new List<IMyShipConnector>());
-                            }
-                            if (!all && temp.Count > 0)
-                            {
-                                if (negative == true)
-                                {
-                                    excludelist = temp.Select(c => c.EntityId).ToHashSet();
-                                    MyGTS.GetBlocksOfType<IMyShipConnector>(this.connectors, exclude);
-                                }
-                                else this.connectors = temp;
-                            }
-                        }
-                    }
-                    if (all)
+                if (data == "all") all = true;
+                else
+                {// lista di blocchi da controllare
+                    string[] names = data.Split(',');
+
+                    List<IMyShipConnector> temp = new List<IMyShipConnector>();
+                    bool? negative = null;
+                    for (int i = 0; i < names.Length && !all; i++)
                     {
-                        List<IMyTerminalBlock> connectors = new List<IMyTerminalBlock>();
-                        MyGTS.GetBlocksOfType<IMyShipConnector>(connectors, b => b.CubeGrid.EntityId == Setting.Block.CubeGrid.EntityId);
-                        this.connectors = connectors.OfType<IMyShipConnector>().ToList();
+                        string name;
+                        bool n = parseBraces(names[i], out name);
+                        //negatine non è inizializzato
+                        if (negative == null) negative = n;
+                        if (negative != n)
+                        {//se trova un negativo e un positivo all diventa true
+                            all = true;
+                            break;
+                        }
+                        if (!string.IsNullOrWhiteSpace(name)) temp.AddRange(getBlockOrGroups(name)?.OfType<IMyShipConnector>().ToList() ?? new List<IMyShipConnector>());
                     }
+                    if (!all && temp.Count > 0)
+                    {
+                        if (negative == true)
+                        {
+                            excludelist = temp.Select(c => c.EntityId).ToHashSet();
+                            MyGTS.GetBlocksOfType<IMyShipConnector>(this.connectors, exclude);
+                        }
+                        else this.connectors = temp;
+                    }
+
+                }
+                if (all)
+                {
+                    List<IMyTerminalBlock> connectors = new List<IMyTerminalBlock>();
+                    MyGTS.GetBlocksOfType<IMyShipConnector>(connectors, b => b.CubeGrid.EntityId == Setting.Block.CubeGrid.EntityId);
+                    this.connectors = connectors.OfType<IMyShipConnector>().ToList();
+                }
             }
         }
         static HashSet<long> excludelist = new HashSet<long>();

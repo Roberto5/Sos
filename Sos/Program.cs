@@ -77,8 +77,8 @@ namespace IngameScript
                     if (s<0) L.Error("syntax error, use set key:value");
                     else
                     {
-                        string key=argument.Substring(0,s);
-                        string v=argument.Substring(s+1);
+                        string key=value.Substring(0,s);
+                        string v=value.Substring(s+1);
                         Settings.Set(key,v);
                     }
                 break;
