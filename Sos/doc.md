@@ -15,6 +15,7 @@ questo script gestisce un astronave in varie situazioni.
     - [assembler Custom Data](#assembler-custom-data)
   - [docking](#docking)
     - [program block custom data](#program-block-custom-data-1)
+  - [considerazioni](#considerazioni)
   - [todo](#todo)
 
 
@@ -36,13 +37,13 @@ scansiona gli inventari della nave e distribuisce automaticamente il carico in b
 ```INI
 [cargo]
 load=stone:10,<name>:<number>,ammo:5
-fillWarn={name of block},n{other block}
-fillThreshold=10
+fillTrigger={name of block},n{other block}
+fillThreshold=100
 
 ```
 - **load**: lista degli oggetti da caricare nella nave. ogni oggetto è separato da una virgola. il nome dell'oggetto è seguito da due punti e il numero.
 è possibile caricare anche un certo tipo di oggetti, per esempio `component` e caricare tutti gli oggetti di quel tipo.
-- **fillWarn**: nome del blocco che viene attivato in caso di superamento del limite di carico
+- **fillTrigger**: nome del blocco che viene attivato in caso di superamento del limite di carico
 n{nome blocco} ha un comportamento invertito
 - **fillThreshold**: percentuale di carico
 
@@ -51,7 +52,7 @@ n{nome blocco} ha un comportamento invertito
 ```INI
 [container]
 ;tipo di oggetti ammessi
-type=ammo,ore,component,tools,misc
+type=ammo,ore,component,tools,ingot,misc
 ;numero minimo di oggetti
 min=10
 Priority=1
@@ -132,8 +133,31 @@ connector={connector},n{name of connector}
 - **connector**: connettore da controllare. per default 'all' che controlla tutti i connettori.
   con valore n{nome} aggiunge tutti tranne nome. con valori {nome} controlla solo quei valori.
 
+## considerazioni
+
+MyInventoryItem ha Type.TypeId
+
+string typeId = item.Type.TypeId;
+
+if (typeId == "MyObjectBuilder_AmmoMagazine") { /* ammo */ }
+else if (typeId == "MyObjectBuilder_Ore") { /* ore */ }
+else if (typeId == "MyObjectBuilder_Component") { /* component */ }
+utensili MyObjectBuilder_PhysicalGunObject
+MyObjectBuilder_Ingot
+
   ## todo
 
+  - [ ] definire classe setting
+    - [x] parse Cargo setting
+    - [x] parse docking setting
+      - [x] ship type
+      - [x] supply
+      - [x] battery
+      - [x] thrust
+      - [x] block
+      - [x] empty
+      - [x] fillh2
+      - [x] connector
   - [ ] valutare l'uso combinato di PB e event controller.
   - [ ] assistenza al docking tramite raycast o sensori.
   - [ ] interconnessione tra griglie.

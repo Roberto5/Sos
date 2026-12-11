@@ -31,25 +31,60 @@ namespace IngameScript
             Log.Echo = true;
             Log.blink = true;
             LogItem.dim = 20;
-            const string prefix="[Sos]";
+            const string prefix = "[Sos]";
             List<IMyTerminalBlock> debugBlocks = new List<IMyTerminalBlock>();
             MyGTS.GetBlocksOfType(debugBlocks, block =>
                 block.CustomName.IndexOf(prefix, StringComparison.OrdinalIgnoreCase) >= 0);
             L = new Log(debugBlocks);
+            Settings = new Setting(Me);
         }
         //globals
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
         public List<item> cargoItems = new List<item>();
         static Log L;
+        static Setting Settings;
         public void Save()
         {
-            
+
         }
 
         public void Main(string argument, UpdateType updateSource)
         {
-            
+            // parse commands
+            argument = argument.Trim();
+            if (argument != "") parsecommand(argument);
+            // 
+            L.Print();
+        }
+        public void parsecommand(string argument)
+        {
+            int s=argument.IndexOf(' ');
+            string command="";
+            string value="";
+            if (s<0)
+            {//comando senza valore
+                command=argument;
+            }
+            else
+            {
+                command=argument.Substring(0,s);
+                value=argument.Substring(s+1);
+            }
+            switch (command.ToLower())
+            {
+                case "set": s=value.IndexOf(":");
+                    if (s<0) L.Error("syntax error, use set key:value");
+                    else
+                    {
+                        string key=argument.Substring(0,s);
+                        string v=argument.Substring(s+1);
+                        Settings.Set(key,v);
+                    }
+                break;
+                default: L.Error("unknow command "+command);
+                break;
+            }
         }
     }
 }
