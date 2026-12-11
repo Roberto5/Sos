@@ -115,6 +115,40 @@ namespace IngameScript
                     this.setConnector(ini.Get("docking", "connector").ToString("all").Trim());
                 }
             }
+            public string Save()
+            {
+                MyIni ini = new MyIni();
+                if (this.loadingList.Count>0) ini.Set("cargo", "load", string.Join(",", this.loadingList.Select(rule =>
+                    (rule.Category == LoadCategory.Exact
+                        ?  rule.ExactItem.Type.SubtypeId
+                        : rule.Category.ToString()).ToLowerInvariant()
+                    + ":" + rule.Amount.ToIntSafe().ToString())));
+                if (this.fillTrigger.Count>0 || this.NotFillTrigger.Count>0) ini.Set("cargo", "fillTrigger",
+                    string.Join(",", FormatBlocks(this.fillTrigger, false).Concat(FormatBlocks(this.NotFillTrigger, true))));
+                ini.Set("cargo", "fillThreshold", this.fillThreshold.ToString());
+
+                ini.Set("docking", "shipType", this.type.ToString().ToLowerInvariant());
+                if (this.supply!=null) ini.Set("docking", "supply", string.Join(",", (this.supply )
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => "{" + name + "}")));
+                ini.Set("docking", "battery", this.battery.ToString().ToLowerInvariant());
+                ini.Set("docking", "thrust", this.thrust.ToString().ToLowerInvariant());
+                if (this.dockingTrigger.Count>0 || this.undockingTrigger.Count>0) ini.Set("docking", "block",
+                    string.Join(",", FormatBlocks(this.dockingTrigger, false).Concat(FormatBlocks(this.undockingTrigger, true))));
+                ini.Set("docking", "empty", this.empty.ToString().ToLowerInvariant());
+                ini.Set("docking", "fillH2", this.fillH2.ToString().ToLowerInvariant());
+                if (this.connectors.Count>0) ini.Set("docking", "connector", string.Join(",", (this.connectors ?? new List<IMyShipConnector>())
+                    .Where(connector => connector != null && !string.IsNullOrWhiteSpace(connector.CustomName))
+                    .Select(connector => "{" + connector.CustomName + "}")));
+                
+                return ini.ToString();
+            }
+            private static IEnumerable<string> FormatBlocks(IEnumerable<IMyFunctionalBlock> blocks, bool negate)
+            {
+                return (blocks ?? Enumerable.Empty<IMyFunctionalBlock>())
+                    .Where(block => block != null && !string.IsNullOrWhiteSpace(block.CustomName))
+                    .Select(block => (negate ? "n" : "") + "{" + block.CustomName + "}");
+            }
             public bool Set(string name, string value)
             {
                 if (string.IsNullOrWhiteSpace(name) || string.IsNullOrEmpty(value)) return false;

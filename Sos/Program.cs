@@ -37,6 +37,7 @@ namespace IngameScript
                 block.CustomName.IndexOf(prefix, StringComparison.OrdinalIgnoreCase) >= 0);
             L = new Log(debugBlocks);
             Settings = new Setting(Me);
+            Me.CustomData=Settings.Save();
         }
         //globals
         static System.Action<String> mEcho;  // A pointer to the Echo method
@@ -79,7 +80,7 @@ namespace IngameScript
                     {
                         string key=value.Substring(0,s);
                         string v=value.Substring(s+1);
-                        Settings.Set(key,v);
+                        if (Settings.Set(key,v)) Me.CustomData=Settings.Save();
                     }
                 break;
                 default: L.Error("unknow command "+command);
