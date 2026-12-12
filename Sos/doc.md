@@ -18,6 +18,7 @@ questo script gestisce un astronave in varie situazioni.
   - [considerazioni](#considerazioni)
   - [todo](#todo)
   - [appunti e considerazioni](#appunti-e-considerazioni)
+  - [blocks.cs](#blockscs)
     - [setting.cs](#settingcs)
 
 
@@ -74,9 +75,8 @@ order=iron,cobalt,stone
 - **order**: ordine in cui i minerali vengono processati.
 
 senza una dichiarazione dell'order lo script inserira in coda quantità simili di ciascun minerale.
-2 approcci per implementarlo. 
-1 o si imposta un timer di raffinazione e si cambia minerale di volta in volta. semplice.
-2 o si legge le velocità di raffinazione dai file di configurazione e si aggiunge quantità temporali simili. compicato ma veloce.
+
+
 
 ### connector Custom Data 
 
@@ -161,6 +161,15 @@ MyObjectBuilder_Ingot
   - [ ] interconnessione tra griglie.
   
 ## appunti e considerazioni
+
+## blocks.cs
+
+Le velocità sono disponibili in `Refinery.RefiningRates`, indicizzate per subtype del minerale (incluso `Scrap`):
+- `OrePerSecond`: minerale consumato al secondo.
+- `IngotsPerSecond`: lingotti prodotti al secondo, indicizzati per subtype; la pietra produce più tipi di lingotto e `Scrap` produce ferro.
+
+I valori sono quelli di una raffineria standard (fattore `RefineSpeed=1.3`). Le ricette e i tempi base provengono da `Content/Data/Blueprints.sbc`; il fattore della raffineria è definito in `Content/Data/CubeBlocks/CubeBlocks_Production.sbc`. La raffineria base usa un fattore diverso (`0.65`) e i moduli di velocità o resa modificano i valori effettivi.
+Riferimento: [Refinery - Space Engineers Wiki](https://spaceengineers.wiki.gg/wiki/Refinery).
 
 ### setting.cs
 ha senso usare lista IMyShipConnector e non il wrapper per i connettori?

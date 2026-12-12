@@ -3,3 +3,4 @@
 *.pdb
 *Pos.sourcelink.json
 *.editorconfig
+*obj/*

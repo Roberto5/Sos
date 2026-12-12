@@ -55,8 +55,58 @@ namespace IngameScript
             }
         }
 
+        /*public class RefineryRate
+        {
+            public readonly float OrePerSecond;
+            public readonly Dictionary<string, float> IngotsPerSecond;
+
+            public RefineryRate(float orePerSecond, Dictionary<string, float> ingotsPerSecond)
+            {
+                this.OrePerSecond = orePerSecond;
+                this.IngotsPerSecond = ingotsPerSecond;
+            }
+        }
+        struct RefineRate
+        {
+            string ore;
+            float rate;
+        }*/
         public class Refinery
         {
+            public static readonly Dictionary<string, float> RefiningRates = new Dictionary<string, float>()
+            {
+                { "Stone", 130f },
+                { "Iron", 26f },
+                { "scrap", 32.5f },
+                { "Nickel", 1.969697f },
+                { "cobalt", 0.433333f },
+                { "Magnesium", 2.6f },
+                { "Silicon", 2.166667f },
+                { "Silver",1.3f},
+                { "Gold", 3.25f },
+                { "Platinum", 0.433333f },
+                { "Uranium", 0.325f }
+            };
+            /*public static readonly Dictionary<string, RefineryRate> RefiningRates =
+                new Dictionary<string, RefineryRate>(StringComparer.OrdinalIgnoreCase)
+                {
+                    { "Stone", new RefineryRate(130f, new Dictionary<string, float>
+                        {
+                            { "Stone", 1.82f }, { "Iron", 3.9f }, { "Nickel", 0.312f }, { "Silicon", 0.52f }
+                        })
+                    },
+                    { "Iron", new RefineryRate(26f, new Dictionary<string, float> { { "Iron", 18.2f } }) },
+                    { "Scrap", new RefineryRate(32.5f, new Dictionary<string, float> { { "Iron", 26f } }) },
+                    { "Nickel", new RefineryRate(1.969697f, new Dictionary<string, float> { { "Nickel", 0.787879f } }) },
+                    { "Cobalt", new RefineryRate(0.433333f, new Dictionary<string, float> { { "Cobalt", 0.13f } }) },
+                    { "Magnesium", new RefineryRate(2.6f, new Dictionary<string, float> { { "Magnesium", 0.0182f } }) },
+                    { "Silicon", new RefineryRate(2.166667f, new Dictionary<string, float> { { "Silicon", 1.516667f } }) },
+                    { "Silver", new RefineryRate(1.3f, new Dictionary<string, float> { { "Silver", 0.13f } }) },
+                    { "Gold", new RefineryRate(3.25f, new Dictionary<string, float> { { "Gold", 0.0325f } }) },
+                    { "Platinum", new RefineryRate(0.433333f, new Dictionary<string, float> { { "Platinum", 0.002167f } }) },
+                    { "Uranium", new RefineryRate(0.325f, new Dictionary<string, float> { { "Uranium", 0.00325f } }) }
+                };*/
+
             public IMyRefinery Block;
             public List<string> Order = new List<string>();
 
@@ -93,25 +143,25 @@ namespace IngameScript
             public Connector(IMyShipConnector block)
             {
                 this.Block = block;
-                if (block != null) this.isEmptyCustomData=!ParseCustomData(getINI(block));
+                if (block != null) this.isEmptyCustomData = !ParseCustomData(getINI(block));
             }
 
             private bool ParseCustomData(MyIni ini)
             {
                 if (ini == null) return false;
-                bool b=false;
-                MyIniValue result=ini.Get("connector", "eject");
-                b=b||result.IsEmpty;
+                bool b = false;
+                MyIniValue result = ini.Get("connector", "eject");
+                b = b || result.IsEmpty;
                 if (!result.IsEmpty) this.Eject = ParseCsvList(result.ToString("").Trim());
-                result=ini.Get("connector", "Threshold");
-                b=b||result.IsEmpty;
+                result = ini.Get("connector", "Threshold");
+                b = b || result.IsEmpty;
                 this.Threshold = Math.Max(0, result.ToInt32(this.Threshold));
-                result=ini.Get("connector", "ShipWeight");
-                b=b||result.IsEmpty;
+                result = ini.Get("connector", "ShipWeight");
+                b = b || result.IsEmpty;
                 int shipWeight = result.ToInt32(this.ShipWeight);
                 this.ShipWeight = (ushort)Math.Max(0, Math.Min(100, shipWeight));
-                result=ini.Get("connector", "auto");
-                b=b||result.IsEmpty;
+                result = ini.Get("connector", "auto");
+                b = b || result.IsEmpty;
                 this.Auto = result.ToBoolean(this.Auto);
                 return b;
             }

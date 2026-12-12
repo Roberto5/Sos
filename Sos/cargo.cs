@@ -31,7 +31,7 @@ namespace IngameScript
             List<Refinery> refineries = new List<Refinery>();
             List<Assembler> assemblers = new List<Assembler>();
             List<Connector> connectors = new List<Connector>();
-            List<IMyShipWelder> welders = new List<IMyShipWelder>();
+            //List<IMyShipWelder> welders = new List<IMyShipWelder>();
             List<IMyTerminalBlock> blocks = new List<IMyTerminalBlock>();
             /**
             * take all inventory block
@@ -76,7 +76,7 @@ namespace IngameScript
                                         }
 
                                     }
-                                    else
+                                    /*else
                                     {
                                         IMyShipWelder welder = block as IMyShipWelder;
                                         if (welder != null)
@@ -84,7 +84,7 @@ namespace IngameScript
                                             this.welders.Add(welder);
                                         }
                                         //****************************************************************  
-                                    }
+                                    }*/
                                 }
                             }
                         }

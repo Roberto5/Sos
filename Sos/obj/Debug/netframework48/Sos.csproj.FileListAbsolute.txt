@@ -1,8 +1,0 @@
-/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.csproj.AssemblyReference.cache
-/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.GeneratedMSBuildEditorConfig.editorconfig
-/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.csproj.CoreCompileInputs.cache
-/var/home/Roberto/workspace/Sos/Sos/bin/Debug/netframework48/Sos.dll
-/var/home/Roberto/workspace/Sos/Sos/bin/Debug/netframework48/Sos.pdb
-/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.dll
-/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.pdb
-/var/home/Roberto/workspace/Sos/Sos/obj/Debug/netframework48/Sos.sourcelink.json
