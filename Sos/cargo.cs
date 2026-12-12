@@ -90,6 +90,10 @@ namespace IngameScript
                         }
                     }
                 }
+                if (this.Containers.Count>0)
+                {
+                    this.Containers.Sort((a,b)=>a.Priority.CompareTo(b.Priority));
+                }
 
             }
         }
