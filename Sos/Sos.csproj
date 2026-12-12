@@ -32,6 +32,6 @@
     <Target Name="CopyMdkOutput" AfterTargets="MdkPack">
     <Copy
       SourceFiles="/home/Roberto/.local/share/Steam/steamapps/compatdata/244850/pfx/drive_c/users/steamuser/AppData/Roaming/SpaceEngineers/IngameScripts/local/Pos/script.cs"
-      DestinationFiles="/home/Roberto/workspace/Pos/Pos.cs" />
+      DestinationFiles="/home/Roberto/workspace/Sos/Sos.cs" />
   </Target>
 </Project>
