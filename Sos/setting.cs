@@ -28,8 +28,8 @@ namespace IngameScript
         public enum ShipType
         {
             Ship,
-            Station,
             Carrier,
+            Station,
             Tank
         }
         public enum LoadCategory
@@ -119,29 +119,29 @@ namespace IngameScript
             public string Save()
             {
                 MyIni ini = new MyIni();
-                if (this.loadingList.Count>0) ini.Set("cargo", "load", string.Join(",", this.loadingList.Select(rule =>
+                if (this.loadingList.Count > 0) ini.Set("cargo", "load", string.Join(",", this.loadingList.Select(rule =>
                     (rule.Category == LoadCategory.Exact
-                        ?  rule.ExactItem.Type.SubtypeId
+                        ? rule.ExactItem.Type.SubtypeId
                         : rule.Category.ToString()).ToLowerInvariant()
                     + ":" + rule.Amount.ToIntSafe().ToString())));
-                if (this.fillTrigger.Count>0 || this.NotFillTrigger.Count>0) ini.Set("cargo", "fillTrigger",
+                if (this.fillTrigger.Count > 0 || this.NotFillTrigger.Count > 0) ini.Set("cargo", "fillTrigger",
                     string.Join(",", FormatBlocks(this.fillTrigger, false).Concat(FormatBlocks(this.NotFillTrigger, true))));
                 ini.Set("cargo", "fillThreshold", this.fillThreshold.ToString());
 
                 ini.Set("docking", "shipType", this.type.ToString().ToLowerInvariant());
-                if (this.supply!=null) ini.Set("docking", "supply", string.Join(",", (this.supply )
+                if (this.supply != null) ini.Set("docking", "supply", string.Join(",", (this.supply)
                     .Where(name => !string.IsNullOrWhiteSpace(name))
                     .Select(name => "{" + name + "}")));
                 ini.Set("docking", "battery", this.battery.ToString().ToLowerInvariant());
                 ini.Set("docking", "thrust", this.thrust.ToString().ToLowerInvariant());
-                if (this.dockingTrigger.Count>0 || this.undockingTrigger.Count>0) ini.Set("docking", "block",
+                if (this.dockingTrigger.Count > 0 || this.undockingTrigger.Count > 0) ini.Set("docking", "block",
                     string.Join(",", FormatBlocks(this.dockingTrigger, false).Concat(FormatBlocks(this.undockingTrigger, true))));
                 ini.Set("docking", "empty", this.empty.ToString().ToLowerInvariant());
                 ini.Set("docking", "fillH2", this.fillH2.ToString().ToLowerInvariant());
-                if (this.connectors.Count>0) ini.Set("docking", "connector", string.Join(",", (this.connectors ?? new List<IMyShipConnector>())
+                if (this.connectors.Count > 0) ini.Set("docking", "connector", string.Join(",", (this.connectors ?? new List<IMyShipConnector>())
                     .Where(connector => connector != null && !string.IsNullOrWhiteSpace(connector.CustomName))
                     .Select(connector => "{" + connector.CustomName + "}")));
-                
+
                 return ini.ToString();
             }
             private static IEnumerable<string> FormatBlocks(IEnumerable<IMyFunctionalBlock> blocks, bool negate)
@@ -241,7 +241,7 @@ namespace IngameScript
 
                         this.loadingList.Add(new LoadRule(c, (int)amount, i));
                     }
-                    else L.Error("invalid item data: "+data+".");
+                    else L.Error("invalid item data: " + data + ".");
                 }
 
 

@@ -17,6 +17,8 @@ questo script gestisce un astronave in varie situazioni.
     - [program block custom data](#program-block-custom-data-1)
   - [considerazioni](#considerazioni)
   - [todo](#todo)
+  - [appunti e considerazioni](#appunti-e-considerazioni)
+    - [setting.cs](#settingcs)
 
 
 ## cargo management
@@ -152,17 +154,15 @@ MyObjectBuilder_Ingot
 
   ## todo
 
-  - [ ] definire classe setting
-    - [x] parse Cargo setting
-    - [x] parse docking setting
-      - [x] ship type
-      - [x] supply
-      - [x] battery
-      - [x] thrust
-      - [x] block
-      - [x] empty
-      - [x] fillh2
-      - [x] connector
+  - [x] definire classe setting
+    
   - [ ] valutare l'uso combinato di PB e event controller.
   - [ ] assistenza al docking tramite raycast o sensori.
   - [ ] interconnessione tra griglie.
+  
+## appunti e considerazioni
+
+### setting.cs
+ha senso usare lista IMyShipConnector e non il wrapper per i connettori?
+- [x] **si** la gestione del docking non usa i parametri ini
+- [ ] **no** se serve leggere i paramentri ini devi implementarla in futuro.
