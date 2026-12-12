@@ -23,12 +23,14 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
+
+
         class Cargo
         {
-            List<IMyCargoContainer> Containers = new List<IMyCargoContainer>();
-            List<IMyRefinery> refineries = new List<IMyRefinery>();
-            List<IMyAssembler> assemblers = new List<IMyAssembler>();
-            List<IMyShipConnector> connectors = new List<IMyShipConnector>();
+            List<Container> Containers = new List<Container>();
+            List<Refinery> refineries = new List<Refinery>();
+            List<Assembler> assemblers = new List<Assembler>();
+            List<Connector> connectors = new List<Connector>();
             List<IMyShipWelder> welders = new List<IMyShipWelder>();
             List<IMyTerminalBlock> blocks = new List<IMyTerminalBlock>();
             /**
@@ -46,28 +48,33 @@ namespace IngameScript
                         IMyCargoContainer container = block as IMyCargoContainer;
                         if (container != null)
                         {
-                            this.Containers.Add(container);
+                            this.Containers.Add(new Container(container));
                         }
                         else
                         {
                             IMyRefinery refinery = block as IMyRefinery;
                             if (refinery != null)
                             {
-                                this.refineries.Add(refinery);
+                                this.refineries.Add(new Refinery(refinery));
                             }
                             else
                             {
                                 IMyAssembler assembler = block as IMyAssembler;
                                 if (assembler != null)
                                 {
-                                    this.assemblers.Add(assembler);
+                                    this.assemblers.Add(new Assembler(assembler));
                                 }
                                 else
                                 {
                                     IMyShipConnector connector = block as IMyShipConnector;
                                     if (connector != null)
                                     {
-                                        this.connectors.Add(connector);
+                                        if (connector.CustomData.Contains("[Connector]"))
+                                        {
+                                            Connector t = new Connector(connector);
+                                            if (!t.isEmptyCustomData) this.connectors.Add(t);
+                                        }
+
                                     }
                                     else
                                     {
@@ -86,5 +93,8 @@ namespace IngameScript
 
             }
         }
+        
+
+        
     }
 }

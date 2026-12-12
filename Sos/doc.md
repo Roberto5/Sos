@@ -71,6 +71,11 @@ order=iron,cobalt,stone
 ```
 - **order**: ordine in cui i minerali vengono processati.
 
+senza una dichiarazione dell'order lo script inserira in coda quantità simili di ciascun minerale.
+2 approcci per implementarlo. 
+1 o si imposta un timer di raffinazione e si cambia minerale di volta in volta. semplice.
+2 o si legge le velocità di raffinazione dai file di configurazione e si aggiunge quantità temporali simili. compicato ma veloce.
+
 ### connector Custom Data 
 
 ```INI
@@ -85,7 +90,7 @@ auto=true
 - **eject**: oggetti da espellere.
 - **Threshold**: soglia di espulsione, espellere gli oggetti quando raggiungono un certo numero
 - **ShipWeight**: percentuale del peso massimo che la nave può portare, oltre il quale il connettore scarica
-- **auto**: se true, il connettore espelle solo sotto comando
+- **auto**: se falso, il connettore espelle solo sotto comando
 
 ### assembler Custom Data 
 

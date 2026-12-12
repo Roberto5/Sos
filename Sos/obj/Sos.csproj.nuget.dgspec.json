@@ -71,7 +71,7 @@
               "autoReferenced": true
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/lib/sdk/dotnet10/lib/sdk/10.0.401/RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/var/home/Roberto/.var/app/com.visualstudio.code/data/dotnetup/dotnet/sdk/10.0.404/RuntimeIdentifierGraph.json"
         }
       }
     }
