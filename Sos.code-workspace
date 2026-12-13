@@ -7,5 +7,7 @@
 			"path": "../shared file"
 		}
 	],
-	"settings": {}
+	"settings": {
+		"todo-tree.tree.showBadges": true
+	}
 }

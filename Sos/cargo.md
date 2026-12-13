@@ -1,5 +1,9 @@
 - [unload](#unload)
 - [sort](#sort)
+- [load](#load)
+- [eject](#eject)
+- [event](#event)
+  - [connessione](#connessione)
 - [todo](#todo)
 - [appunti](#appunti)
 
@@ -7,13 +11,16 @@
 # unload
 
 scarica la nave in un altra griglia. e restituisce un true se ce la fa.
-- [ ] controlla se sono presenti griglie connesse, come fare?
-- [ ] cerca una griglia superiore o dello stesso livello connessa. 
+- [x] controlla se sono presenti griglie connesse, come fare?
+- [x] cerca una griglia superiore o dello stesso livello connessa. 
 - [ ] cerca se è presente un PB che esegue Sos e legge i customData alla ricerca dei container
 - [ ] altrimenti cerca i container della griglia
 - [ ] riempie i container a seconda della priorità o dei blocchi ammessi.
 
 # sort
+
+connector
+prima controlla se c'è un connettore che deve espellere automaticamente.
 
 scorre tutti i conainer,
 -guarda se il container ha regole
@@ -35,6 +42,27 @@ raffinery
 
 -controllare se una raffineria ha un ordine di raffinazione
 -in caso contrario imposta quantità equi-raffinanti dei vari minerali presenti
+    - definire un tempo di raffinazione standard e quanti slot occupare
+
+mineral/rate = time
+time+rate= mineral
+
+# load
+
+cercare una griglia di ordine superiore, oppure una griglia  definita supply
+HACK  ordinare il vettore container a seconda dei item ammessi per velocizzare il carico
+
+# eject
+
+imposta il/i connettore/i di scarco in eject, e inizia a riempirlo con gli item ammessi.
+
+# event
+
+triggera un evento.
+
+## connessione
+connesso a una griglia
+
 
 # todo
 - [x] ordinare i container a seconda della priorità

@@ -16,7 +16,7 @@ questo script gestisce un astronave in varie situazioni.
   - [docking](#docking)
     - [program block custom data](#program-block-custom-data-1)
   - [considerazioni](#considerazioni)
-  - [todo](#todo)
+  - [TODO](#todo)
   - [appunti e considerazioni](#appunti-e-considerazioni)
   - [blocks.cs](#blockscs)
     - [setting.cs](#settingcs)
@@ -49,6 +49,14 @@ fillThreshold=100
 - **fillTrigger**: nome del blocco che viene attivato in caso di superamento del limite di carico
 n{nome blocco} ha un comportamento invertito
 - **fillThreshold**: percentuale di carico
+
+```ini
+[data]
+containers={container names},{ecc}
+```
+
+dati per l'interscambio di dati tra program block
+- **containers**: lista dei nomi dei container tra parentesi graffe.
 
 ### container Custom Data 
 
@@ -152,7 +160,7 @@ else if (typeId == "MyObjectBuilder_Component") { /* component */ }
 utensili MyObjectBuilder_PhysicalGunObject
 MyObjectBuilder_Ingot
 
-  ## todo
+  ## TODO
 
   - [x] definire classe setting
     

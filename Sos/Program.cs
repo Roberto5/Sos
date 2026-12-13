@@ -1,4 +1,5 @@
 ﻿// <mdk sortorder="0" />
+using Sandbox.Game.Entities.Blocks;
 using Sandbox.Game.EntityComponents;
 using Sandbox.ModAPI.Ingame;
 using Sandbox.ModAPI.Interfaces;
@@ -38,14 +39,18 @@ namespace IngameScript
                 block.CustomName.IndexOf(prefix, StringComparison.OrdinalIgnoreCase) >= 0);
             L = new Log(debugBlocks);
             Settings = new Setting(Me);
-            Me.CustomData=Settings.Save();
+            Me.CustomData = Settings.Save();
+            PB = Me;
         }
         //globals
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
+        static IMyProgrammableBlock PB;
         public List<item> cargoItems = new List<item>();
         static Log L;
         static Setting Settings;
+        // Ordina per EntityId ed evita duplicati
+        static Dictionary<long, GridHandler> ConnectedGrid = new Dictionary<long, GridHandler>();
         public void Save()
         {
 
@@ -61,31 +66,33 @@ namespace IngameScript
         }
         public void parsecommand(string argument)
         {
-            int s=argument.IndexOf(' ');
-            string command="";
-            string value="";
-            if (s<0)
+            int s = argument.IndexOf(' ');
+            string command = "";
+            string value = "";
+            if (s < 0)
             {//comando senza valore
-                command=argument;
+                command = argument;
             }
             else
             {
-                command=argument.Substring(0,s);
-                value=argument.Substring(s+1);
+                command = argument.Substring(0, s);
+                value = argument.Substring(s + 1);
             }
             switch (command.ToLower())
             {
-                case "set": s=value.IndexOf(":");
-                    if (s<0) L.Error("syntax error, use set key:value");
+                case "set":
+                    s = value.IndexOf(":");
+                    if (s < 0) L.Error("syntax error, use set key:value");
                     else
                     {
-                        string key=value.Substring(0,s);
-                        string v=value.Substring(s+1);
-                        if (Settings.Set(key,v)) Me.CustomData=Settings.Save();
+                        string key = value.Substring(0, s);
+                        string v = value.Substring(s + 1);
+                        if (Settings.Set(key, v)) Me.CustomData = Settings.Save();
                     }
-                break;
-                default: L.Error("unknow command "+command);
-                break;
+                    break;
+                default:
+                    L.Error("unknow command " + command);
+                    break;
             }
         }
     }

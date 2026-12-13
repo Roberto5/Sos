@@ -87,6 +87,9 @@ namespace IngameScript
                 { "Platinum", 0.433333f },
                 { "Uranium", 0.325f }
             };
+            // secondi di raffinazione
+            public const int RefineTime = 60;
+            public const int maxslot=10;
             /*public static readonly Dictionary<string, RefineryRate> RefiningRates =
                 new Dictionary<string, RefineryRate>(StringComparer.OrdinalIgnoreCase)
                 {
