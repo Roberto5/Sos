@@ -175,7 +175,7 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                 // TODO trasferisco nel target
                 return true;
             }
-            class TransferedItem
+            class TransferResult
             {
                 public bool success = false;
                 public bool partial = false;
@@ -188,11 +188,11 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
             * @param destination blocco di destinazione
             * @param items lista degli oggetti da trasfferire null per trasferirli tutti
             * @param inventory indici dell'inventario da utilizzare 
-            * @return [transfer]="true" or "false" [error]="messaggio"
+            * @return 
             */
-            private TransferedItem Transfer(IMyTerminalBlock source, IMyTerminalBlock destination, List<item> items = null, int[] inventory = null)
+            private TransferResult Transfer(IMyTerminalBlock source, IMyTerminalBlock destination, List<item> items = null, int[] inventory = null)
             {
-                TransferedItem result = new TransferedItem();
+                TransferResult result = new TransferResult();
                 // controlla se sono presenti blocchi e se hanno inventario
                 if (source == null)
                 {
@@ -219,14 +219,19 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                     L.Error("Destination block does not have an inventory.");
                     return result;
                 }
+                int srcIndex = inventory != null && inventory.Length > 0 ? inventory[0] : 0;
+                int dstIndex = inventory != null && inventory.Length > 1 ? inventory[1] : 0;
 
-                if (inventory == null || inventory.Length == 0) inventory = new int[] { 0, 0 };
-                IMyInventory srcInv = source.GetInventory(inventory[0]);
-                if (inventory.Length < 2) inventory = new int[] { 0, 0 };
-                IMyInventory dstInv = destination.GetInventory(inventory[1]);
+                if (srcIndex < 0 || srcIndex >= source.InventoryCount ||
+                    dstIndex < 0 || dstIndex >= destination.InventoryCount)
+                {
+                    return result;
+                }
+                IMyInventory srcInv = source.GetInventory(srcIndex);
+                IMyInventory dstInv = destination.GetInventory(dstIndex);
                 if (srcInv == null || dstInv == null)
                 {
-                    L.Error("Inventory is null or empty.");
+                    L.Error("Inventory is null");
                     return result;
                 }
                 //teoricamente non dovresti avviare questa funzione senza controllare prima
@@ -248,41 +253,41 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                 }
 
                 List<MyInventoryItem> srcItems = new List<MyInventoryItem>();
-
-                if (items == null)
+                if (items == null) //trasferisco tutto
                 {
                     srcInv.GetItems(srcItems);
 
-                    for (int i = srcItems.Count - 1; i >= 0; i--)
+                    for (int i = srcItems.Count - 1; i >= 0 && result.destFull; i--)
                     {
 
                         MyFixedPoint before = srcInv.GetItemAmount(srcItems[i].Type);
                         bool trasfer = srcInv.TransferItemTo(dstInv, srcItems[i]);
                         result.success = result.success || trasfer;
                         MyFixedPoint after = srcInv.GetItemAmount(srcItems[i].Type);
-                        MyFixedPoint remain = before - after;
-                        if (remain != 0) // c'è rimasto qualcosa
-                        {
-                            result.partial = true;
-                            result.items.Add(new item(srcItems[i].Type, remain));
-                        }
+                        //MyFixedPoint moved = before - after;
+
                         if (dstInv.IsFull)
                         {
-                            if (remain != 0) i++;
                             L.Print("destination is now full.");
                             result.destFull = true;
-                            result.partial = true;
-                            for (int j = i; j >= 0; j--) //aggiugo tutti gli elementi restanti
-                            {
-                                result.items.Add(new item(srcItems[j].Type, srcItems[j].Amount));
-                            }
-                            return result;
                         }
                     }
+                    List<MyInventoryItem> remaining = new List<MyInventoryItem>();
+                    srcInv.GetItems(remaining);
+                    if (remaining.Count > 0)
+                    {
+                        result.partial = true;
+                        foreach (MyInventoryItem remainingItem in remaining)
+                        {
+                            result.items.Add(new item(
+                                remainingItem.Type,
+                                remainingItem.Amount));
+                        }
+                    }
+
                     return result;
                 }
 
-                //bool allTransferred = true;//todo utile?
 
                 srcInv.GetItems(srcItems, it =>
                 {
@@ -291,50 +296,71 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                         find = items[i].Type == it.Type;
                     return find;
                 });
-                // ho una lista di item da trasferire
+                // ho una lista di item da trasferire filtrata coi soli item da trasferire
                 // se destinazione è piena si ferma
+                List<item> remainingItems = new List<item>(items);
+                // FIX ha ancora molti bug da risolvere
+                // FiX ci possono essere più stack dello stesso tipo
                 for (int i = 0; i < srcItems.Count && !result.destFull; i++)
                 {
                     MyInventoryItem input_item = srcItems[i];
                     bool find = false;
                     MyFixedPoint S_amount = 0;
-                    for (int j = 0; j < items.Count && !find; j++)
+                    int j = 0;
+                    for (; j < remainingItems.Count && !find; j++)
                     {
-                        find = items[j].Type == input_item.Type;
-                        if (find)
-                        {
-                            S_amount = items[i].Amount;
-                            items.Remove(items[i]);
-                        }
+                        find = remainingItems[j].Type == input_item.Type;
+                        if (find) S_amount = remainingItems[j].Amount;
+
                     }
-                    if (!find)
+                    j--;
+                    if (!find) 
                     {
+                        /*6. Eccezione per un caso potenzialmente normale — righe 310-314
+
+L’eccezione non è necessaria: la mancata corrispondenza può verificarsi perché:
+
+uno stack cambia tra GetItems e il trasferimento;
+la lista è stata modificata dal chiamante;
+il contenuto dell’inventario cambia durante l’esecuzione.
+Soluzione: rimuovere l’eccezione e saltare semplicemente lo stack non trovato oppure registrare un errore.
+
+risposta: non credo che quel percorso venga mai attivato, perchè tra GetItems e TransferItemTo passeranno
+qualche decimo di secondo a essere generosi, nessun umano riesce a spostare un icona da un punto all'altro col mouse
+e lo script non andrà a modificare l'inventario sorgente mentre è in corso questa funzione.
+sempre pronto a ricredermi se mi porti valide argomentazioni.
+*/
                         // potremmo considerarlo un easter egg ?
                         throw new Exception("come diavolo hai fatto?");
                     }
-                    MyFixedPoint toTransfer = (S_amount > input_item.Amount) ? input_item.Amount : S_amount;
-                    MyFixedPoint before = srcInv.GetItemAmount(input_item.Type);
-                    bool movedAny = srcInv.TransferItemTo(dstInv, input_item, toTransfer);
-                    result.success = result.success || movedAny;
-                    MyFixedPoint after = srcInv.GetItemAmount(input_item.Type);
-                    MyFixedPoint moved = before - after;
-
-                    if (moved != 0)// c'è rimasto qualcosa
+                    if (S_amount > 0)
                     {
-                        result.partial = true;
-                        result.items.Add(new item(srcItems[i].Type, moved));
+                        MyFixedPoint toTransfer = (S_amount > input_item.Amount) ? input_item.Amount : S_amount;
+                        MyFixedPoint before = srcInv.GetItemAmount(input_item.Type);
+                        bool movedAny = srcInv.TransferItemTo(dstInv, input_item, toTransfer);
+                        result.success = result.success || movedAny;
+                        MyFixedPoint after = srcInv.GetItemAmount(input_item.Type);
+                        MyFixedPoint moved = before - after;
+                        remainingItems[j].Amount -= moved;
                     }
+                    //ne abbiamo abbastanza?
+
 
                     if (dstInv.IsFull) //è pieno 
                     {
                         L.Print("destination is now full.");
                         result.destFull = true;
-                        if (moved != 0) i++;
-                        for (int j = i; j < items.Count; j++)
-                            result.items.Add(new item(srcItems[j].Type, srcItems[j].Amount));
-                        break;
+                    }
+
+                }
+                for (int i = 0; i < remainingItems.Count; i++)
+                {
+                    if (remainingItems[i].Amount > 0)
+                    {
+                        result.items.Add(remainingItems[i]);
                     }
                 }
+                result.partial = result.items.Count > 0;
                 return result;
             }
 
