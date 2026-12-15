@@ -298,7 +298,8 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                 });
                 // ho una lista di item da trasferire filtrata coi soli item da trasferire
                 // se destinazione è piena si ferma
-                List<item> remainingItems = new List<item>(items);
+                List<item> remainingItems = new List<item>();
+                items.ForEach(i=>remainingItems.Add(i.copy()));
                 // FIX ha ancora molti bug da risolvere
                 // FiX ci possono essere più stack dello stesso tipo
                 for (int i = 0; i < srcItems.Count && !result.destFull; i++)
