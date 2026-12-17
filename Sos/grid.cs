@@ -30,6 +30,7 @@ namespace IngameScript
             public ShipType type = ShipType.Ship;
             public IMyCubeGrid grid;
             public MyIni ini=null;
+            public List<Container> containers =new List<Container>();
             public GridHandler(IMyCubeGrid grid, IMyProgrammableBlock pb = null)
             {
                 this.Pb = pb;

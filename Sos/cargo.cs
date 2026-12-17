@@ -34,6 +34,7 @@ namespace IngameScript
             List<Connector> connectors = new List<Connector>();
             //List<IMyShipWelder> welders = new List<IMyShipWelder>();
             List<IMyTerminalBlock> blocks = new List<IMyTerminalBlock>();
+            List<IMyTerminalBlock> otherBlocks = new List<IMyTerminalBlock>();
             bool Ejecting = true;
             /**
             * take all inventory block
@@ -65,51 +66,26 @@ namespace IngameScript
                         }
                         else
                         {
-                            IMyCargoContainer container = block as IMyCargoContainer;
-                            if (container != null)
+                            //blocchi della stessa griglia
+                            string blocktype = this.GetBlockType(block);
+                            switch (blocktype)
                             {
-                                this.Containers.Add(new Container(container));
-                            }
-                            else
-                            {
-                                IMyRefinery refinery = block as IMyRefinery;
-                                if (refinery != null)
-                                {
-                                    this.refineries.Add(new Refinery(refinery));
-                                }
-                                else
-                                {
-                                    IMyAssembler assembler = block as IMyAssembler;
-                                    if (assembler != null)
+                                case "Container": this.Containers.Add(new Container(block as IMyCargoContainer)); break;
+                                case "Assembler": this.assemblers.Add(new Assembler(block as IMyAssembler)); break;
+                                case "Refinery": this.refineries.Add(new Refinery(block as IMyRefinery)); break;
+                                case "Connector":
+                                    if (block.CustomData.Contains("[Connector]"))
                                     {
-                                        this.assemblers.Add(new Assembler(assembler));
+                                        Connector t = new Connector(block as IMyShipConnector);
+                                        if (!t.isEmptyCustomData) this.connectors.Add(t);
+                                        else this.otherBlocks.Add(block);
                                     }
-                                    else
-                                    {
-                                        IMyShipConnector connector = block as IMyShipConnector;
-                                        if (connector != null)
-                                        {
-                                            if (connector.CustomData.Contains("[Connector]"))
-                                            {
-                                                Connector t = new Connector(connector);
-                                                if (!t.isEmptyCustomData) this.connectors.Add(t);
-                                            }
-
-                                        }
-                                        /*else
-                                        {
-                                            IMyShipWelder welder = block as IMyShipWelder;
-                                            if (welder != null)
-                                            {
-                                                this.welders.Add(welder);
-                                            }
-                                            //****************************************************************  
-                                        }*/
-                                    }
-                                }
+                                    else this.otherBlocks.Add(block);
+                                    break;
+                                //case "Welder": this.welders.Add(block as IMyShipWelder); break;
+                                case "Inventory": this.otherBlocks.Add(block); break;
                             }
                         }
-
                     }
                 }
                 if (this.Containers.Count > 0)
@@ -117,6 +93,25 @@ namespace IngameScript
                     this.Containers.Sort((a, b) => a.Priority.CompareTo(b.Priority));
                 }
 
+            }
+            private string GetBlockType(IMyTerminalBlock block)
+            {
+                if (block is IMyLargeInteriorTurret) return "";
+                if (block is IMyAssembler) return "Assembler";
+                if (block is IMyCargoContainer) return "Container";
+                if (block is IMyShipWelder) return "Welder";
+                if (block is IMyShipConnector) return "Connector";
+                if (block is IMyRefinery) return "Refinery";
+                if (block is IMyConveyorSorter
+                    || block is IMyShipDrill
+                    || block is IMyShipGrinder
+                    //|| block is IMyGasGenerator
+                    || block is IMyGasTank
+                    //|| block is IMyReactor
+                    //|| block is IMyLargeConveyorTurretBase
+                    //|| block is IMyUserControllableGun
+                    ) return "Inventory";
+                return "";
             }
             /*
             *scarica la nave in un altra griglia. e restituisce un true se ce la fa.
@@ -184,9 +179,10 @@ namespace IngameScript
                 //se trovo container dal PB uso quelli
                 if (tempC.Count > 0) containersT = tempC;
                 //non ho trovato container nella destinazione
-                if (containersT.Count == 0) return false;
-
                 containersT.Sort();
+                if (containersT.Count == 0) return false;
+                else target.containers = containersT;
+                
                 //inizio il trasferimento
                 bool unload = true;
                 foreach (IMyTerminalBlock src in source)
@@ -218,7 +214,6 @@ namespace IngameScript
                     while (result.destFull || !result.success || result.partial);
 
                 }
-                //TODO trigghero sort
                 if (needSort) this.Sort(target);
                 return unload;
             }
@@ -231,17 +226,6 @@ namespace IngameScript
                 //TODO implementa
                 /*# sort
 
-
-scorre tutti i conainer,
--guarda se il container ha regole
-    - controlla se gli item dentro rispettano le regole. 
-      - controlla il malore minimo
-      - se no li mette in svuotamento e cerca un container che accetta quei componenti
-    - controlla se è pieno, in caso controario lo contrascegna per essere riempito
-- appena trova un container da riempire inizia a riempirlo da altri inventari
-  -  non container se non ha regole
-  -  anche container se ha regole
-  -  se non trova elementi da riempire e ci sono regole min non rispettare manda in produzione
 
 assembler
 
@@ -257,34 +241,55 @@ raffinery
 mineral/rate = time
 time+rate= mineral*/
                 // ci sono connettori da processare?
-                bool processConnector=false;
+                bool processConnector = false;
                 if (this.connectors.Count > 0)
                 {
+                    
                     foreach (Connector C in this.connectors)
                     {
                         if (C.Auto || this.Ejecting) // inizio a espellere
                         {
-                            processConnector=true;
+                            processConnector = true;
                             this.EjectHandler(C);
                         }
                     }
                 }
                 if (processConnector) return true;
+
+                if (grid.grid.EntityId!=PB.CubeGrid.EntityId && grid.Pb==null)
+                {// ordino i container di un altra nave che non ha Sos attivo!
+                    foreach (Container dest in grid.containers)
+                    {//lista ordinata per priorità
+                        IMyInventory destinv=dest.Block.GetInventory();
+                        List<MyInventoryItem> items = new List<MyInventoryItem>();
+                        destinv.GetItems(items);
+                        
+                    }
+                }
+
                 // gestione dei container
-/*scorre tutti i conainer,
--guarda se il container ha regole
-    - controlla se gli item dentro rispettano le regole. 
-      - controlla il malore minimo
-      - se no li mette in svuotamento e cerca un container che accetta quei componenti
-    - controlla se è pieno, in caso controario lo contrascegna per essere riempito
-- appena trova un container da riempire inizia a riempirlo da altri inventari
-  -  non container se non ha regole
-  -  anche container se ha regole
-  -  se non trova elementi da riempire e ci sono regole min non rispettare manda in produzione
-*/
-                foreach(Container C in this.Containers)
+                /*scorre tutti i conainer,
+                -guarda se il container ha regole
+                    - controlla se gli item dentro rispettano le regole. 
+                      - controlla il malore minimo
+                      - se no li mette in svuotamento e cerca un container che accetta quei componenti
+                    - controlla se è pieno, in caso controario lo contrascegna per essere riempito
+                - appena trova un container da riempire inizia a riempirlo da altri inventari
+                  -  non container se non ha regole
+                  -  anche container se ha regole
+                  -  se non trova elementi da riempire e ci sono regole min non rispettare manda in produzione
+                */
+                foreach (Container C in this.Containers)
                 {
-                    
+                    bool hasRules = C.Min > 0 || C.Type.Count > 0;
+                    if (hasRules)
+                    {
+
+                    }
+                    else
+                    {// cerco blocchi non container per riempire il container
+
+                    }
                 }
 
 
@@ -293,7 +298,7 @@ time+rate= mineral*/
             }
             public void Eject(bool? status = null)
             {
-                this.Ejecting= status ?? !this.Ejecting;
+                this.Ejecting = status ?? !this.Ejecting;
                 if (this.connectors.Count > 0 && this.Ejecting)
                 {
                     foreach (Connector C in this.connectors)
@@ -459,7 +464,6 @@ time+rate= mineral*/
                 });
                 // ho una lista di item da trasferire filtrata coi soli item da trasferire
                 // se destinazione è piena si ferma
-                //TODO aggiungere feature: se item.amount <0 allora trasferisco tutto
                 List<item> remainingItems = new List<item>();
                 items.ForEach(i => remainingItems.Add(i.Copy()));
                 for (int i = 0; i < srcItems.Count && !result.destFull; i++)
