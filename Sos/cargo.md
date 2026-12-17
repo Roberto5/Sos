@@ -13,9 +13,10 @@
 scarica la nave in un altra griglia. e restituisce un true se ce la fa.
 - [x] controlla se sono presenti griglie connesse, come fare?
 - [x] cerca una griglia superiore o dello stesso livello connessa. 
-- [ ] cerca se è presente un PB che esegue Sos e legge i customData alla ricerca dei container
-- [ ] altrimenti cerca i container della griglia
-- [ ] riempie i container a seconda della priorità o dei blocchi ammessi.
+- [x] cerca se è presente un PB che esegue Sos e legge i customData alla ricerca dei container
+- [x] altrimenti cerca i container della griglia
+- [x] riempie i container a seconda della priorità.
+- [x] se i container hanno regole trigghera il sort
 
 # sort
 
@@ -69,7 +70,7 @@ connesso a una griglia
 - [ ] **unload** : svuota la nave
 - [ ] **sort** : organizza il carico come definito dai custom data del container
 - [ ] **load** : carica la nave con gli oggetti presenti nei custom data del programblock
-- [ ] **eject** [on/off] : espelle il carico dalla nave tramite connettore definito. 
+- [x] **eject** [on/off] : espelle il carico dalla nave tramite connettore definito. 
 - [ ] **set** key:value : imposta un valore per una chiave specifica
 - [ ] **event** <name> : attiva un evento
   

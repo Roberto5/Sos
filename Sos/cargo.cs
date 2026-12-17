@@ -34,6 +34,7 @@ namespace IngameScript
             List<Connector> connectors = new List<Connector>();
             //List<IMyShipWelder> welders = new List<IMyShipWelder>();
             List<IMyTerminalBlock> blocks = new List<IMyTerminalBlock>();
+            bool Ejecting = true;
             /**
             * take all inventory block
             */
@@ -118,36 +119,54 @@ namespace IngameScript
 
             }
             /*
-            # unload
-
-scarica la nave in un altra griglia. e restituisce un true se ce la fa.
-
-- [ ] riempie i container a seconda della priorità o dei blocchi ammessi.
+            *scarica la nave in un altra griglia. e restituisce un true se ce la fa.
             */
             public bool Unload()
             {
+                // ci sono griglie connesse?
                 if (ConnectedGrid.Count < 1)
                 {
                     return false;
                 }
                 bool find = false;
                 GridHandler target = null;
+                //cerci una griglia più alta o dello stesso livello
                 foreach (GridHandler grid in ConnectedGrid.Values)
                 {
                     find = grid.type > Settings.type;
                     target = grid;
                     if (find) break;
                 }
-
-
+                bool needSort = false;
+                //container destinazione
                 List<Container> containersT = new List<Container>();
+                //sorgente
+                List<IMyTerminalBlock> source = new List<IMyTerminalBlock>();
+                foreach (IMyTerminalBlock block in this.blocks)
+                {
+                    //container nella griglia di arrivo
+                    if (block.CubeGrid.EntityId == target.grid.EntityId && block is IMyCargoContainer)
+                    {
+                        Container item = new Container(block as IMyCargoContainer);
+                        containersT.Add(item);
+                        needSort = needSort || item.Type.Count > 0;
+                    }
+                    //cerci i blocchi con inventario >0 nella griglia di partenza
+                    if (block.CubeGrid.EntityId == PB.CubeGrid.EntityId
+                    && block.HasInventory && block.GetInventory().ItemCount > 0)
+                    {
+                        source.Add(block);
+                    }
+                }
+
+                // cerco container dal pb
+                List<Container> tempC = new List<Container>();
                 if (target.Pb != null && target.ini != null)
                 {
                     string containers = target.ini.Get("data", "containers").ToString().Trim();
-                    if (string.IsNullOrEmpty(containers))
+                    if (!string.IsNullOrEmpty(containers))
                     {
                         string[] containerList = containers.Split(',');
-
                         foreach (string container in containerList)
                         {
                             string name = "";
@@ -155,24 +174,167 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                             IMyCargoContainer temp = MyGTS.GetBlockWithName(name) as IMyCargoContainer;
                             if (temp != null)
                             {
-                                containersT.Add(new Container(temp));
+                                Container item = new Container(temp);
+                                tempC.Add(item);
+                                needSort = needSort || item.Type.Count > 0;
                             }
                         }
                     }
+                }
+                //se trovo container dal PB uso quelli
+                if (tempC.Count > 0) containersT = tempC;
+                //non ho trovato container nella destinazione
+                if (containersT.Count == 0) return false;
+
+                containersT.Sort();
+                //inizio il trasferimento
+                bool unload = true;
+                foreach (IMyTerminalBlock src in source)
+                {
+                    TransferResult result;
+                    do
+                    {
+                        // cerco un container adatto
+                        bool found = false;
+                        Container dest = null;
+                        for (int i = 0; i < containersT.Count && !found; i++)
+                        {
+                            found = !containersT[i].Block.GetInventory().IsFull;
+                            if (found)
+                            {
+                                dest = containersT[i];
+                            }
+                            else
+                            {
+                                containersT.RemoveAt(i);
+                                i--;
+                            }
+                        }
+                        if (!found) return false;
+                        result = Transfer(src, dest.Block as IMyTerminalBlock);
+                        unload = unload && result.success;
+                        if (result.destFull) containersT.Remove(dest);
+                    }
+                    while (result.destFull || !result.success || result.partial);
 
                 }
-                if (containersT.Count < 1)
+                //TODO trigghero sort
+                if (needSort) this.Sort(target);
+                return unload;
+            }
+            /**
+            * ordina i container nella griglia
+            */
+            public bool Sort(GridHandler grid = null)
+            {
+                if (grid == null) grid = new GridHandler(PB.CubeGrid);
+                //TODO implementa
+                /*# sort
+
+
+scorre tutti i conainer,
+-guarda se il container ha regole
+    - controlla se gli item dentro rispettano le regole. 
+      - controlla il malore minimo
+      - se no li mette in svuotamento e cerca un container che accetta quei componenti
+    - controlla se è pieno, in caso controario lo contrascegna per essere riempito
+- appena trova un container da riempire inizia a riempirlo da altri inventari
+  -  non container se non ha regole
+  -  anche container se ha regole
+  -  se non trova elementi da riempire e ci sono regole min non rispettare manda in produzione
+
+assembler
+
+- controlla se l'inventario non sia saturato di materiali
+- controlla se deve mettere in coda oggetti
+  
+raffinery
+
+-controllare se una raffineria ha un ordine di raffinazione
+-in caso contrario imposta quantità equi-raffinanti dei vari minerali presenti
+    - definire un tempo di raffinazione standard e quanti slot occupare
+
+mineral/rate = time
+time+rate= mineral*/
+                // ci sono connettori da processare?
+                bool processConnector=false;
+                if (this.connectors.Count > 0)
                 {
-                    foreach (IMyTerminalBlock block in this.blocks)
+                    foreach (Connector C in this.connectors)
                     {
-                        if (block.CubeGrid.EntityId == target.grid.EntityId && block is IMyCargoContainer)
+                        if (C.Auto || this.Ejecting) // inizio a espellere
                         {
-                            containersT.Add(new Container(block as IMyCargoContainer));
+                            processConnector=true;
+                            this.EjectHandler(C);
                         }
                     }
-                    if (containersT.Count == 0) return false;
                 }
-                // TODO trasferisco nel target
+                if (processConnector) return true;
+                // gestione dei container
+/*scorre tutti i conainer,
+-guarda se il container ha regole
+    - controlla se gli item dentro rispettano le regole. 
+      - controlla il malore minimo
+      - se no li mette in svuotamento e cerca un container che accetta quei componenti
+    - controlla se è pieno, in caso controario lo contrascegna per essere riempito
+- appena trova un container da riempire inizia a riempirlo da altri inventari
+  -  non container se non ha regole
+  -  anche container se ha regole
+  -  se non trova elementi da riempire e ci sono regole min non rispettare manda in produzione
+*/
+                foreach(Container C in this.Containers)
+                {
+                    
+                }
+
+
+
+                return true;
+            }
+            public void Eject(bool? status = null)
+            {
+                this.Ejecting= status ?? !this.Ejecting;
+                if (this.connectors.Count > 0 && this.Ejecting)
+                {
+                    foreach (Connector C in this.connectors)
+                        this.EjectHandler(C);
+                }
+            }
+            private bool EjectHandler(Connector block)
+            {
+                if (block == null) return false;
+                //controllo la lista di espulsione
+                if (block.Eject.Count > 0)
+                {
+                    //attivo l'espulsione
+                    block.Block.ThrowOut = true;
+                    if (block.Eject[0].ToLower().Trim() == "all")
+                    {//tutto
+                        block.Block.CollectAll = true;
+                    }
+                    else
+                    {
+                        List<item> items = new List<item>();
+                        foreach (string b in block.Eject)
+                            items.Add(item.Make(b, -1));
+                        //cerco negli inventari i blocchi
+                        foreach (IMyTerminalBlock srcInv in this.blocks)
+                        {
+                            if (srcInv.GetInventory().ItemCount > 0)
+                            {
+                                TransferResult result = this.Transfer(srcInv, block.Block, items);
+                                if (!result.success) continue;
+                                if (result.destFull) break;//aspettiamo che si svuoti il connettore
+                            }
+                            if (srcInv.GetInventory(1)?.ItemCount > 0)//cerco un secondo inventario
+                            {
+                                TransferResult result = this.Transfer(srcInv, block.Block, items, new int[] { 1, 0 });
+                                if (!result.success) continue;
+                                if (result.destFull) break;//aspettiamo che si svuoti il connettore
+                            }
+                        }
+                    }
+                }
                 return true;
             }
             class TransferResult
@@ -264,7 +426,6 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                         bool trasfer = srcInv.TransferItemTo(dstInv, srcItems[i]);
                         result.success = result.success || trasfer;
                         MyFixedPoint after = srcInv.GetItemAmount(srcItems[i].Type);
-                        //MyFixedPoint moved = before - after;
 
                         if (dstInv.IsFull)
                         {
@@ -298,10 +459,9 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
                 });
                 // ho una lista di item da trasferire filtrata coi soli item da trasferire
                 // se destinazione è piena si ferma
+                //TODO aggiungere feature: se item.amount <0 allora trasferisco tutto
                 List<item> remainingItems = new List<item>();
-                items.ForEach(i=>remainingItems.Add(i.copy()));
-                // FIX ha ancora molti bug da risolvere
-                // FiX ci possono essere più stack dello stesso tipo
+                items.ForEach(i => remainingItems.Add(i.Copy()));
                 for (int i = 0; i < srcItems.Count && !result.destFull; i++)
                 {
                     MyInventoryItem input_item = srcItems[i];
@@ -315,7 +475,7 @@ scarica la nave in un altra griglia. e restituisce un true se ce la fa.
 
                     }
                     j--;
-                    if (!find) 
+                    if (!find)
                     {
                         /*6. Eccezione per un caso potenzialmente normale — righe 310-314
 
@@ -343,6 +503,11 @@ sempre pronto a ricredermi se mi porti valide argomentazioni.
                         MyFixedPoint after = srcInv.GetItemAmount(input_item.Type);
                         MyFixedPoint moved = before - after;
                         remainingItems[j].Amount -= moved;
+                    }
+                    else
+                    {// ammount=-1 trasferisco tutto il tipo di oggetto
+                        bool movedAny = srcInv.TransferItemTo(dstInv, input_item);
+                        result.success = result.success || movedAny;
                     }
                     //ne abbiamo abbastanza?
 

@@ -93,9 +93,9 @@ senza una dichiarazione dell'order lo script inserira in coda quantità simili d
 ;oggetti da gettare
 eject=grave,stone
 ;soglia di espulsione
-Threshold=10
+Threshold=0
 ShipWeight=90
-auto=true
+auto=false
 ```
 - **eject**: oggetti da espellere.
 - **Threshold**: soglia di espulsione, espellere gli oggetti quando raggiungono un certo numero

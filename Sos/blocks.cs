@@ -23,7 +23,7 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
-        public class Container
+        public class Container : IComparable<Container>
         {
             public IMyCargoContainer Block;
             public List<string> Type = new List<string>();
@@ -52,6 +52,27 @@ namespace IngameScript
                 ini.Set("container", "min", this.Min.ToString());
                 ini.Set("container", "Priority", this.Priority.ToString());
                 return ini.ToString();
+            }
+            public bool Contains(string item)
+            {
+                return this.Type?.Contains(item) ?? false;
+            }
+            public int CompareTo(Container other)
+            {
+                if (other == null) return 1;
+
+                // 1. Confronta la Priorità (Ordine Decrescente: Alta -> Bassa)
+                // Usiamo 'other' rispetto a 'this' per invertire l'ordine naturale
+                int priorityComparison = other.Priority.CompareTo(this.Priority);
+
+                if (priorityComparison != 0)
+                {
+                    return priorityComparison;
+                }
+
+                // 2. Se la priorità è uguale, confronta l'ID per garantire l'unicità
+                // Questo evita che il SortedSet scarti container con stessa priorità ma ID diverso
+                return this.Block.EntityId.CompareTo(other.Block.EntityId);
             }
         }
 
@@ -89,7 +110,7 @@ namespace IngameScript
             };
             // secondi di raffinazione
             public const int RefineTime = 60;
-            public const int maxslot=10;
+            public const int maxslot = 10;
             /*public static readonly Dictionary<string, RefineryRate> RefiningRates =
                 new Dictionary<string, RefineryRate>(StringComparer.OrdinalIgnoreCase)
                 {
