@@ -182,7 +182,7 @@ namespace IngameScript
                 containersT.Sort();
                 if (containersT.Count == 0) return false;
                 else target.containers = containersT;
-                
+
                 //inizio il trasferimento
                 bool unload = true;
                 foreach (IMyTerminalBlock src in source)
@@ -244,7 +244,7 @@ time+rate= mineral*/
                 bool processConnector = false;
                 if (this.connectors.Count > 0)
                 {
-                    
+
                     foreach (Connector C in this.connectors)
                     {
                         if (C.Auto || this.Ejecting) // inizio a espellere
@@ -256,14 +256,70 @@ time+rate= mineral*/
                 }
                 if (processConnector) return true;
 
-                if (grid.grid.EntityId!=PB.CubeGrid.EntityId && grid.Pb==null)
+                if (grid.grid.EntityId != PB.CubeGrid.EntityId && grid.Pb == null)
                 {// ordino i container di un altra nave che non ha Sos attivo!
                     foreach (Container dest in grid.containers)
                     {//lista ordinata per priorità
-                        IMyInventory destinv=dest.Block.GetInventory();
+                        IMyInventory destinv = dest.Block.GetInventory();
                         List<MyInventoryItem> items = new List<MyInventoryItem>();
                         destinv.GetItems(items);
-                        
+                        List<item> itemToMove = new List<item>();
+                        Dictionary<MyItemType,MyFixedPoint> itemToRetrieve = new Dictionary< MyItemType,MyFixedPoint>();
+                        if (dest.Type.Count > 0 && !dest.Type.Contains("all"))
+                        {
+                            //controllo che item ci sono, se possono stare li o se servono altri
+                            foreach (MyInventoryItem i in items)
+                            {
+                                bool filter = false;
+                                // è presente la categoria?
+                                string[] cat = i.Type.TypeId.Split('_');
+                                if (cat.Length > 1)
+                                {
+
+                                    string category = cat[1];
+                                    switch (category)
+                                    {
+                                        case "AmmoMagazine": category="ammo"; break;
+                                        case "PhysicalGunObject": category="tools"; break;
+                                        default: category=category.ToLower(); break;
+                                    }
+                                    filter = dest.Type.Contains(category);
+                                }
+                                filter=filter || dest.Type.Contains(i.Type.SubtypeId.ToLower());
+                                //item it = new item(i.Type,i.Amount);
+                                if (filter)
+                                {
+                                    if (i.Amount<dest.Min)
+                                    {
+                                        if (itemToRetrieve.ContainsKey(i.Type))
+                                        {
+                                            itemToRetrieve[i.Type]-=i.Amount;
+                                            if (itemToRetrieve[i.Type]<=0)
+                                            {
+                                                itemToRetrieve.Remove(i.Type);
+                                            }
+                                        }
+                                        else
+                                        {
+                                            itemToRetrieve[i.Type]=dest.Min-i.Amount;
+                                        }
+                                    }
+                                }
+                                else itemToMove.Add(new item(i.Type,i.Amount));
+                            }
+                            if (itemToRetrieve.Count>0 || itemToMove.Count>0) //dobbiamo trasferire
+                            {
+                                bool go=true;
+                                for (int i=0; i<grid.containers.Count && go; i++)
+                                {
+                                    Container src= grid.containers[i];
+                                    if (dest.Block.EntityId!=src.Block.EntityId)
+                                    {
+                                        //todo vedere se può ricevere o dare
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
