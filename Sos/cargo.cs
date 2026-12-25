@@ -315,7 +315,7 @@ time+rate= mineral*/
                                     Container src= grid.containers[i];
                                     if (dest.Block.EntityId!=src.Block.EntityId)
                                     {
-                                        //todo vedere se può ricevere o dare
+                                        //TODO vedere se può ricevere o dare
                                     }
                                 }
                             }
@@ -352,13 +352,18 @@ time+rate= mineral*/
 
                 return true;
             }
+            /**
+            * eject item with connecotors
+            * @param bool status if null toggle the status.
+            */
             public void Eject(bool? status = null)
             {
                 this.Ejecting = status ?? !this.Ejecting;
-                if (this.connectors.Count > 0 && this.Ejecting)
+                if (this.connectors.Count > 0 )
                 {
                     foreach (Connector C in this.connectors)
-                        this.EjectHandler(C);
+                        if (this.Ejecting) this.EjectHandler(C);
+                        else C.Block.ThrowOut=false;
                 }
             }
             private bool EjectHandler(Connector block)
