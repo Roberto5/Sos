@@ -485,7 +485,7 @@ time+rate= mineral*/
                 {
                     srcInv.GetItems(srcItems);
 
-                    for (int i = srcItems.Count - 1; i >= 0 && result.destFull; i--)
+                    for (int i = srcItems.Count - 1; i >= 0 && !result.destFull; i--)
                     {
 
                         MyFixedPoint before = srcInv.GetItemAmount(srcItems[i].Type);
